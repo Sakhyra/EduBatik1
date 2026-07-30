@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Edukasi Dasar Membatik Nusantara</title>
+    <!-- Google Fonts untuk nuansa elegan -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-mori: #FDFBF7;
+            --primary-brown: #3D2314;
+            --terracotta: #8B3A2B;
+            --amber-gold: #D4AF37;
+            --accent-cream: #F5EBE6;
+            --text-dark: #2B1E1A;
+            --text-muted: #6E5E58;
+            --correct-green: #2E7D32;
+            --wrong-red: #C62828;
+            --radius-lg: 16px;
+            --shadow-subtle: 0 10px 30px rgba(61, 35, 20, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-mori);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            /* Pola Ornamen Latar Belakang Geometris Motif Kawung / Megamendung */
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 60%),
+                radial-gradient(var(--terracotta) 0.5px, transparent 0.5px);
+            background-size: 100% 100%, 30px 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-subtle);
+            padding: 36px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hiasan Bingkai Khas Nusantara */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 6px; left: 6px; right: 6px; bottom: 6px;
+            border: 1px dashed rgba(139, 58, 43, 0.25);
+            border-radius: calc(var(--radius-lg) - 4px);
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--primary-brown);
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: var(--terracotta);
+            font-weight: 600;
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Start Screen */
+        .welcome-card {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .welcome-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .badge-info {
+            display: inline-block;
+            background-color: var(--accent-cream);
+            color: var(--primary-brown);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 24px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #E8E2D9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--terracotta), var(--amber-gold));
+            transition: width 0.3s ease;
+        }
+
+        /* Question Box */
+        .question-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--primary-brown);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #FFFFFF;
+            border: 1.5px solid #E2D7C7;
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--terracotta);
+            background-color: var(--accent-cream);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #E8F5E9;
+            border-color: var(--correct-green);
+            color: var(--correct-green);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: #FFEBEE;
+            border-color: var(--wrong-red);
+            color: var(--wrong-red);
+            font-weight: 600;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 16px;
+            background-color: var(--accent-cream);
+            border-left: 4px solid var(--amber-gold);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--primary-brown);
+            line-height: 1.5;
+            display: none;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-brown), #5C351E);
+            color: #FFFFFF;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(61, 35, 20, 0.2);
+            transition: all 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+        }
+
+        /* Result Screen */
+        .result-card {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--terracotta), var(--amber-gold));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 8px 20px rgba(139, 58, 43, 0.3);
+        }
+
+        .score-circle span.number {
+            font-size: 2.2rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .score-circle span.label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            color: var(--primary-brown);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>WIDYA BATIK</h1>
+        <p>Kuis Edukasi Seni Batik Nusantara</p>
+    </div>
+
+    <!-- 1. SCREEN AWAL -->
+    <div id="start-screen" class="screen active">
+        <div class="welcome-card">
+            <span class="badge-info">Untuk SMA, Mahasiswa & Umum</span>
+            <p>Uji dan perluas wawasan Anda seputar filosofi, alat tradisional, hingga proses pembuatan warisan budaya takbenda khas Indonesia.</p>
+            <button class="btn-primary" onclick="startQuiz()">Mulai Kuis Membatik</button>
+        </div>
+    </div>
+
+    <!-- 2. SCREEN KUIS -->
+    <div id="quiz-screen" class="screen">
+        <div class="progress-container">
+            <div class="progress-header">
+                <span id="question-number">Pertanyaan 1 dari 5</span>
+                <span id="score-tracker">Skor: 0</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="question-title" class="question-title">Loading pertanyaan...</div>
+        
+        <div id="options-grid" class="options-grid"></div>
+
+        <div id="explanation-box" class="explanation-box"></div>
+
+        <button id="next-btn" class="btn-primary" style="display: none;" onclick="nextQuestion()">Pertanyaan Selanjutnya</button>
+    </div>
+
+    <!-- 3. SCREEN HASIL -->
+    <div id="result-screen" class="screen">
+        <div class="result-card">
+            <div class="score-circle">
+                <span id="final-score" class="number">0</span>
+                <span class="label">Nilai Anda</span>
+            </div>
+            <h2 id="result-title" class="result-title">Selamat!</h2>
+            <p id="result-desc" class="result-desc">Deskripsi hasil kuis...</p>
+            <button class="btn-primary" onclick="restartQuiz()">Ulangi Kuis</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data Pertanyaan Edukasi Membatik
+    const questions = [
+        {
+            question: "Secara etimologi, kata 'Batik' diyakini berasal dari bahasa Jawa 'Amba' dan 'Titik'. Apa makna dari kata 'Amba'?",
+            options: [
+                "Menulis atau Menggambar",
+                "Kain yang Lembut",
+                "Lilin Penghalang Warna",
+                "Titik Kecil yang Banyak"
+            ],
+            answer: 0,
+            explanation: "Batik berasal dari kata 'amba' yang berarti menulis/menggambar dan 'titik' yang berarti membuat titik-titik pada kain yang luas."
+        },
+        {
+            question: "Alat khas berbahan tembaga dan kayu yang berfungsi menampung serta menggoreskan lilin (malam) ke atas kain disebut...",
+            options: [
+                "Gawangan",
+                "Canting",
+                "Wajan Kecil",
+                "Saringan"
+            ],
+            answer: 1,
+            explanation: "Canting digunakan untuk merintang warna dengan menorehkan malam cair mengikuti pola pada kain mori."
+        },
+        {
+            question: "Apa fungsi utama dari cairan 'Malam' (lilin batik) dalam proses pembuatan batik tradisional?",
+            options: [
+                "Memberikan aroma harum pada serat kain",
+                "Menjadi bahan pewarna utama",
+                "Sebagai penghalang (perintang) agar bagian tertentu tidak terkena warna",
+                "Menguatkan serat kain mori agar tidak robek"
+            ],
+            answer: 2,
+            explanation: "Malam berfungsi sebagai perintang warna (color resist), menutupi area yang tidak ingin diberi warna saat pencelupan."
+        },
+        {
+            question: "Proses merebus kain batik dalam air panas untuk melarutkan atau melepaskan lilin/malam dinamakan proses...",
+            options: [
+                "Nglorod",
+                "Nyungging",
+                "Nyolet",
+                "Ngapus"
+            ],
+            answer: 0,
+            explanation: "Nglorod adalah tahap akhir melepaskan lilin malam dari kain dengan cara merebusnya di dalam air mendidih."
+        },
+        {
+            question: "Pada tahun berapa UNESCO secara resmi menetapkan Batik Indonesia sebagai Warisan Budaya Takbenda (Intangible Cultural Heritage)?",
+            options: [
+                "2004",
+                "2009",
+                "2012",
+                "2015"
+            ],
+            answer: 1,
+            explanation: "Batik resmi diakui UNESCO pada 2 Oktober 2009, yang kini kita peringati setiap tahunnya sebagai Hari Batik Nasional."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    // Element Selector
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionTitle = document.getElementById('question-title');
+    const optionsGrid = document.getElementById('options-grid');
+    const explanationBox = document.getElementById('explanation-box');
+    const nextBtn = document.getElementById('next-btn');
+    const questionNumber = document.getElementById('question-number');
+    const scoreTracker = document.getElementById('score-tracker');
+    const progressFill = document.getElementById('progress-fill');
+
+    function showScreen(screen) {
+        startScreen.classList.remove('active');
+        quizScreen.classList.remove('active');
+        resultScreen.classList.remove('active');
+        screen.classList.add('active');
+    }
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        showScreen(quizScreen);
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        // Reset state
+        explanationBox.style.display = 'none';
+        nextBtn.style.display = 'none';
+        optionsGrid.innerHTML = '';
+
+        const currentQ = questions[currentQuestionIndex];
+        
+        // Update Info UI
+        questionNumber.innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+        scoreTracker.innerText = `Skor: ${score}`;
+        progressFill.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+        questionTitle.innerText = currentQ.question;
+
+        // Render Opsi Jawaban
+        currentQ.options.forEach((optionText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optionText;
+            btn.onclick = () => selectOption(index);
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    function selectOption(selectedIndex) {
+        const currentQ = questions[currentQuestionIndex];
+        const buttons = optionsGrid.querySelectorAll('.option-btn');
+
+        // Nonaktifkan semua tombol setelah dipilih
+        buttons.forEach((btn) => btn.disabled = true);
+
+        if (selectedIndex === currentQ.answer) {
+            buttons[selectedIndex].classList.add('correct');
+            buttons[selectedIndex].innerHTML += ' <span>✓</span>';
+            score += 20;
+            scoreTracker.innerText = `Skor: ${score}`;
+        } else {
+            buttons[selectedIndex].classList.add('wrong');
+            buttons[selectedIndex].innerHTML += ' <span>✗</span>';
+            // Tunjukkan jawaban yang benar
+            buttons[currentQ.answer].classList.add('correct');
+        }
+
+        // Tampilkan Penjelasan & Tombol Lanjut
+        explanationBox.innerText = "💡 Penjelasan: " + currentQ.explanation;
+        explanationBox.style.display = 'block';
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        progressFill.style.width = '100%';
+        showScreen(resultScreen);
+        
+        document.getElementById('final-score').innerText = score;
+
+        const resultTitle = document.getElementById('result-title');
+        const resultDesc = document.getElementById('result-desc');
+
+        if (score >= 80) {
+            resultTitle.innerText = "Luar Biasa! (Mpu Batik)";
+            resultDesc.innerText = "Anda memiliki pemahaman dasar yang sangat mantap mengenai sejarah, alat, dan proses pembuatan batik Indonesia!";
+        } else if (score >= 60) {
+            resultTitle.innerText = "Bagus Sekali! (Pembatik Muda)";
+            resultDesc.innerText = "Pengetahuan Anda seputar batik sudah cukup baik, mari tingkatkan lagi wawasan budaya Nusantara!";
+        } else {
+            resultTitle.innerText = "Tetap Semangat! (Penjelajah Batik)";
+            resultDesc.innerText = "Perjalanan mengenal budaya batik baru dimulai. Mari coba lagi dan pelajari keindahan seni tradisi kita.";
+        }
+    }
+
+    function restartQuiz() {
+        showScreen(startScreen);
+    }
+</script>
+
+</body>
+</html>
